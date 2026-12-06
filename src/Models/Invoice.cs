@@ -119,7 +119,8 @@ namespace InvoiceGenerator.Models
             Console.WriteLine("Select a recipient:");
             for (int i = 0; i < recipients.Count; i++)
             {
-                Console.WriteLine($"[{i + 1}] {recipients[i].Name}");
+                string name = recipients[i].Name + (recipients[i].Organisation != null ? " - " + recipients[i].Organisation : string.Empty);
+                Console.WriteLine($"[{i + 1}] {name}");
             }
             Console.Write("Enter number: ");
             string? input = Console.ReadLine();

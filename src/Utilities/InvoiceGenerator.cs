@@ -67,18 +67,8 @@ public static class InvoiceGenerator
 
     public static string ResolveTemplatePath(Recipient recipient)
     {
-        bool useMultipleServiceTemplate = recipient.Multiple || IsMultiServiceRecipient(recipient.Name);
-        string templateFileName = useMultipleServiceTemplate ? "InvoiceMultipleServiceTemplate.odt" : "InvoiceTemplate.odt";
+        string templateFileName = recipient.Multiple ? "InvoiceMultipleServiceTemplate.odt" : "InvoiceTemplate.odt";
         return Path.GetFullPath(Path.Combine("Templates", templateFileName));
-    }
-
-    private static bool IsMultiServiceRecipient(string recipientName)
-    {
-        string normalizedName = (recipientName ?? string.Empty)
-            .Normalize(NormalizationForm.FormD)
-            .ToLowerInvariant();
-
-        return normalizedName.Contains("invent") && normalizedName.Contains("ag");
     }
 
     /// <summary>
@@ -120,16 +110,16 @@ public static class InvoiceGenerator
                                  .Replace("[Price]", invoice.FormatCurrency(recipient.Price))
                                  .Replace("[Price1]", invoice.FormatCurrency(recipient.Price1))
                                  .Replace("[Price2]", invoice.FormatCurrency(recipient.Price2))
-                                 .Replace("[Organisation]", recipient.Organisation)
                                  .Replace("[InvoiceTitle]", recipient.InvoiceTitle)
-                                 .Replace("[MonthlyPeriod]", recipient.IsMonthlyPeriod ? $"{invoice.FirstDateMonth} - {invoice.LastDateMonth}" : "Spesen - Reisekosten und Verpflegung")
-                                 .Replace("[Expenses]", recipient.IsMonthlyPeriod ? "" : recipient.Expenses.ToString())
+                                 .Replace("[MonthlyPeriod]", recipient.IsMonthlyPeriod ? $"{invoice.FirstDateMonth} - {invoice.LastDateMonth}" : recipient.Expenses > 0 ? "Spesen - Reisekosten und Verpflegung" : "")
+                                 .Replace("[Expenses]", recipient.IsMonthlyPeriod || recipient.Expenses <= 0 ? "" : recipient.Expenses.ToString())
                                  .Replace("[MonthYear]", recipient.IsMonthlyPeriod ? invoice.MonthYear : "")
                                  .Replace("[MWSTRate]", invoice.MWSTRate.ToString())
                                  .Replace("[MWSTPrice]", invoice.FormatCurrency(invoice.MWSTPrice))
-                                 .Replace("[Place]", $"{recipient.ZIP} {recipient.Place}")
                                  .Replace("[Recipient]", recipient.Name)
-                                 .Replace("[Street]", recipient.Street)
+                                 .Replace("[Address1]", recipient.Organisation != null ? recipient.Organisation : recipient.Street)
+                                 .Replace("[Address2]", recipient.Organisation != null ? recipient.Street : $"{recipient.ZIP} {recipient.Place}")
+                                 .Replace("[Address3]", recipient.Organisation != null ? $"{recipient.ZIP} {recipient.Place}" : string.Empty) 
                                  .Replace("[TotalPrice]", invoice.FormatCurrency(invoice.TotalPrice))
                                  .Replace("[TotalPriceInclMWST]", invoice.FormatCurrency(invoice.TotalPriceInclMWST));
 

@@ -34,7 +34,7 @@ public static class QRBillGenerator
             Currency = "CHF",
                         Debtor = new Address
             {
-                Name = invoice.SelectedRecipient.Name + " / " + invoice.SelectedRecipient.Organisation,
+                Name = invoice.SelectedRecipient.Name + (invoice.SelectedRecipient.Organisation != null ? " / " + invoice.SelectedRecipient.Organisation : ""),
                 Street = invoice.SelectedRecipient.Street,
                 PostalCode = invoice.SelectedRecipient.ZIP,
                 Town = invoice.SelectedRecipient.Place,
